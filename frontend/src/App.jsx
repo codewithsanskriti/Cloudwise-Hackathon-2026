@@ -14,6 +14,9 @@ function App() {
   const [saved, setSaved] = useState([]);
   const [message, setMessage] = useState("");
 
+  ////////////
+  const [activePage,setActivePage] = useState("overview")
+
   useEffect(() => {
     fetch(`${API}/api/health`).then(r => r.json()).then(d => setHealth(d.status === "ok" ? `API online · ${d.database}` : "API unavailable")).catch(() => setHealth("API offline · start backend"));
     fetch(`${API}/api/scenarios`).then(r => r.json()).then(d => setSaved(d.data || [])).catch(() => {});
@@ -65,20 +68,27 @@ function App() {
     <aside className="sidebar">
       <div className="brand"><div className="brand-icon"><Cloud size={21}/></div><div><b>cloudwise</b><small>CLOUD COST INTELLIGENCE</small></div></div>
       <div className="nav-label">WORKSPACE</div>
-      <div className="nav-item active"><Gauge size={17}/> Overview</div>
-      <div className="nav-item"><Layers3 size={17}/> Workload planner</div>
-      <div className="nav-item"><Activity size={17}/> Cost simulator</div>
-      <div className="nav-item"><Database size={17}/> Saved scenarios</div>
+
+      <div className={`nav-item ${activePage === "overview" ? "active" : ""}`} onClick={() => setActivePage("overview")}><Gauge size={17}/> Overview</div>
+    
+      
+
+      
+      <div className={`nav-item ${activePage === "workload" ? "active" : ""}`} onClick={() => setActivePage("workload")}><Layers3 size={17}/> Workload planner</div>
+      <div className={`nav-item ${activePage === "cost" ? "active" : ""}`} onClick={() => setActivePage("cost")}><Activity size={17}/> Cost simulator</div>
+       <div className={`nav-item ${activePage === "saved" ? "active" : ""}`} onClick={() => setActivePage("saved")}><Database size={17}/> Saved scenarios</div>
       <div className="sidebar-bottom"><div className="status-dot"/><span>{health}</span><small>Cloudwise · Hackathon edition</small></div>
     </aside>
 
     <main className="main">
+      {activePage === "overview" && <>
       <header className="topbar"><div><span className="eyebrow">CLOUD ARCHITECTURE WORKSPACE</span><h1>Workload overview</h1><p>Model your workload. Find a practical deployment. Understand the cost.</p></div><div className="top-pill"><span className="live-dot"/> Simulation environment</div></header>
       <section className="hero">
         <div><div className="hero-tag"><Sparkles size={13}/> CLOUDWISE RECOMMENDATION ENGINE</div><h2>Make smarter cloud<br/><span>deployment decisions.</span></h2><p>Compare deployment models using workload capacity, monthly cost and readiness signals.</p></div>
         <div className="hero-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="cloud-core"><Cloud size={48}/></div><div className="float-card"><Zap size={15}/> Cost-aware planning</div></div>
       </section>
-
+      </>}   
+      {activePage === "workload" && <>
       <div className="section-heading"><div><span className="eyebrow">01 / DEFINE YOUR WORKLOAD</span><h2>Workload parameters</h2></div><button className="ghost-btn" onClick={() => {setForm(initial);setResult(null);setComparison(null);}}><RefreshCw size={14}/> Reset</button></div>
       <section className="panel form-panel">
         <div className="form-grid">
@@ -93,9 +103,11 @@ function App() {
         <div className="form-footer"><p><ShieldCheck size={15}/> Your inputs are processed by the Cloudwise API.</p><button className="primary-btn" onClick={calculate} disabled={loading}>{loading ? "Calculating…" : "Generate recommendation"} <ArrowUpRight size={16}/></button></div>
       </section>
 
+      </>} 
+
       {message && <div className="notice">{message}</div>}
 
-      {result && <>
+     {activePage === "cost" && result && <>
         <div className="section-heading results-heading"><div><span className="eyebrow">02 / YOUR RESULTS</span><h2>Recommendation summary</h2></div><div className="action-row"><button className="ghost-btn" onClick={exportJSON}><Download size={14}/> Export JSON</button><button className="ghost-btn" onClick={saveScenario}><Save size={14}/> Save scenario</button></div></div>
         <section className="metrics-grid">
           <div className="metric-card featured"><span>Recommended model</span><h3>{result.recommendation.model}</h3><small>{result.recommendation.notes}</small><div className="metric-icon"><Cloud/></div></div>
@@ -119,8 +131,10 @@ function App() {
         </section>
       </>}
 
+      {activePage === "saved" && <>
+
       <section className="section-heading saved-heading"><div><span className="eyebrow">04 / HISTORY</span><h2>Saved scenarios</h2></div></section>
-      <section className="panel saved-panel">{saved.length ? saved.slice(0,5).map(s=><div className="saved-row" key={s._id}><div className="saved-icon"><Server size={17}/></div><div><b>{s.name}</b><small>{new Date(s.createdAt).toLocaleString()}</small></div><strong>{money(s.result?.monthlyCost)}</strong></div>) : <div className="empty-state"><Database size={23}/><b>No saved scenarios yet</b><span>Connect MongoDB Atlas to store recommendations between sessions.</span></div>}</section>
+      <section className="panel saved-panel">{saved.length ? saved.slice(0,5).map(s=><div className="saved-row" key={s._id}><div className="saved-icon"><Server size={17}/></div><div><b>{s.name}</b><small>{new Date(s.createdAt).toLocaleString()}</small></div><strong>{money(s.result?.monthlyCost)}</strong></div>) : <div className="empty-state"><Database size={23}/><b>No saved scenarios yet</b><span>Connect MongoDB Atlas to store recommendations between sessions.</span></div>}</section>  </>}
       <footer>Cloudwise · ABES Cloud Hackathon 2026 <span>Estimates are educational simulations, not live cloud-provider quotations.</span></footer>
     </main>
   </div>;
